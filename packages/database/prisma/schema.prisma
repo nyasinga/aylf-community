@@ -1,0 +1,339 @@
+// AYLF Community - Database Schema
+// Prisma schema file
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User Model
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  username      String    @unique
+  passwordHash  String
+  firstName     String
+  lastName      String
+  avatarUrl     String?
+  bio           String?
+  emailVerified Boolean   @default(false)
+  twoFactorEnabled Boolean @default(false)
+  role          UserRole  @default(MEMBER)
+  status        UserStatus @default(ACTIVE)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  lastLoginAt   DateTime?
+
+  // Relations
+  posts         Post[]
+  comments      Comment[]
+  courses       Course[]  @relation("CourseInstructor")
+  enrollments   CourseEnrollment[]
+  subscriptions Subscription[]
+  sessions      UserSession[]
+
+  @@map("users")
+}
+
+enum UserRole {
+  ADMIN
+  MODERATOR
+  MEMBER
+  GUEST
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  BANNED
+}
+
+// User Session
+model UserSession {
+  id           String   @id @default(uuid())
+  userId       String
+  token        String   @unique
+  refreshToken String?  @unique
+  ipAddress    String?
+  userAgent    String?
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token])
+  @@map("user_sessions")
+}
+
+// Community Space
+model CommunitySpace {
+  id            String   @id @default(uuid())
+  name          String
+  slug          String   @unique
+  description   String?
+  iconUrl       String?
+  bannerUrl     String?
+  parentSpaceId String?
+  visibility    SpaceVisibility @default(PUBLIC)
+  memberCount   Int      @default(0)
+  postCount     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  parentSpace CommunitySpace? @relation("SpaceHierarchy", fields: [parentSpaceId], references: [id])
+  childSpaces CommunitySpace[] @relation("SpaceHierarchy")
+  posts        Post[]
+
+  @@index([slug])
+  @@index([parentSpaceId])
+  @@map("community_spaces")
+}
+
+enum SpaceVisibility {
+  PUBLIC
+  PRIVATE
+  MEMBERS_ONLY
+}
+
+// Post
+model Post {
+  id          String     @id @default(uuid())
+  spaceId     String
+  authorId    String
+  title       String
+  content     String     @db.Text
+  contentType PostContentType @default(TEXT)
+  isPinned    Boolean    @default(false)
+  isLocked    Boolean    @default(false)
+  status      PostStatus @default(PUBLISHED)
+  viewCount   Int        @default(0)
+  likeCount   Int        @default(0)
+  commentCount Int       @default(0)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  publishedAt DateTime?
+
+  space   CommunitySpace @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  author  User           @relation(fields: [authorId], references: [id])
+  comments Comment[]
+
+  @@index([spaceId])
+  @@index([authorId])
+  @@index([createdAt])
+  @@map("posts")
+}
+
+enum PostContentType {
+  TEXT
+  VIDEO
+  LINK
+  POLL
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+// Comment
+model Comment {
+  id          String   @id @default(uuid())
+  postId      String
+  authorId    String
+  parentId    String?
+  content     String   @db.Text
+  likeCount   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  post   Post    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author User    @relation(fields: [authorId], references: [id])
+  parent Comment? @relation("CommentHierarchy", fields: [parentId], references: [id])
+  replies Comment[] @relation("CommentHierarchy")
+
+  @@index([postId])
+  @@index([authorId])
+  @@index([parentId])
+  @@map("comments")
+}
+
+// Course
+model Course {
+  id              String   @id @default(uuid())
+  title           String
+  slug            String   @unique
+  description     String?  @db.Text
+  coverImageUrl   String?
+  instructorId    String
+  price           Decimal  @default(0) @db.Decimal(10, 2)
+  currency        String   @default("USD")
+  status          CourseStatus @default(DRAFT)
+  difficulty      CourseDifficulty @default(BEGINNER)
+  enrollmentCount Int      @default(0)
+  rating          Decimal? @db.Decimal(3, 2)
+  reviewCount     Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  publishedAt     DateTime?
+
+  instructor  User              @relation("CourseInstructor", fields: [instructorId], references: [id])
+  modules     CourseModule[]
+  enrollments CourseEnrollment[]
+
+  @@index([slug])
+  @@index([instructorId])
+  @@index([status])
+  @@map("courses")
+}
+
+enum CourseStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum CourseDifficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+// Course Module
+model CourseModule {
+  id          String   @id @default(uuid())
+  courseId    String
+  title       String
+  description String?
+  order       Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  course   Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons  CourseLesson[]
+
+  @@index([courseId])
+  @@map("course_modules")
+}
+
+// Course Lesson
+model CourseLesson {
+  id          String        @id @default(uuid())
+  moduleId    String
+  title       String
+  description String?
+  content     String?       @db.Text
+  lessonType  LessonType
+  videoUrl    String?
+  audioUrl    String?
+  documentUrl String?
+  duration    Int?          // Duration in minutes
+  order       Int
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  module      CourseModule       @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  completions LessonCompletion[]
+
+  @@index([moduleId])
+  @@map("course_lessons")
+}
+
+enum LessonType {
+  VIDEO
+  TEXT
+  AUDIO
+  PDF
+  QUIZ
+}
+
+// Course Enrollment
+model CourseEnrollment {
+  id          String   @id @default(uuid())
+  courseId    String
+  userId      String
+  progress    Decimal  @default(0) @db.Decimal(5, 2)
+  completedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonCompletions LessonCompletion[]
+
+  @@unique([courseId, userId])
+  @@index([userId])
+  @@map("course_enrollments")
+}
+
+// Lesson Completion
+model LessonCompletion {
+  id          String   @id @default(uuid())
+  enrollmentId String
+  lessonId    String
+  completedAt DateTime @default(now())
+
+  enrollment CourseEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  lesson     CourseLesson      @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([enrollmentId, lessonId])
+  @@index([enrollmentId])
+  @@map("lesson_completions")
+}
+
+// Subscription Plan
+model SubscriptionPlan {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  price       Decimal  @db.Decimal(10, 2)
+  currency    String   @default("USD")
+  interval    SubscriptionInterval
+  features    Json?    // Feature flags as JSON
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  subscriptions Subscription[]
+
+  @@map("subscription_plans")
+}
+
+enum SubscriptionInterval {
+  MONTHLY
+  YEARLY
+}
+
+// Subscription
+model Subscription {
+  id                  String            @id @default(uuid())
+  userId              String
+  planId              String
+  status              SubscriptionStatus
+  currentPeriodStart  DateTime
+  currentPeriodEnd    DateTime
+  cancelAtPeriodEnd   Boolean           @default(false)
+  stripeSubscriptionId String?          @unique
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  user User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan SubscriptionPlan @relation(fields: [planId], references: [id])
+
+  @@index([userId])
+  @@index([status])
+  @@map("subscriptions")
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELED
+  EXPIRED
+  PAST_DUE
+}
+

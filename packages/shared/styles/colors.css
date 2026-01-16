@@ -1,0 +1,72 @@
+/**
+ * AYLF Community - Brand Colors
+ * Based on AYLF brand guidelines
+ */
+
+:root {
+  /* Brand Colors */
+  --color-olive-green: #6B7E47;
+  --color-golden-yellow: #F4C430;
+  --color-dark-gray: #2C2C2C;
+  --color-white: #FFFFFF;
+  --color-black: #000000;
+
+  /* Olive Green Shades */
+  --olive-green-50: #F2F4EF;
+  --olive-green-100: #E5E8DF;
+  --olive-green-200: #CBD1BF;
+  --olive-green-300: #B1BA9F;
+  --olive-green-400: #97A37F;
+  --olive-green-500: #6B7E47;
+  --olive-green-600: #566539;
+  --olive-green-700: #404C2B;
+  --olive-green-800: #2B331D;
+  --olive-green-900: #151A0F;
+
+  /* Golden Yellow Shades */
+  --golden-yellow-50: #FFFBF0;
+  --golden-yellow-100: #FFF7E1;
+  --golden-yellow-200: #FFEFC3;
+  --golden-yellow-300: #FFE7A5;
+  --golden-yellow-400: #FFDF87;
+  --golden-yellow-500: #F4C430;
+  --golden-yellow-600: #C39D26;
+  --golden-yellow-700: #92761C;
+  --golden-yellow-800: #614F12;
+  --golden-yellow-900: #302808;
+
+  /* Semantic Colors */
+  --color-success: #10B981;
+  --color-error: #EF4444;
+  --color-warning: #F59E0B;
+  --color-info: #3B82F6;
+
+  /* Primary Usage */
+  --color-primary: var(--color-olive-green);
+  --color-secondary: var(--color-golden-yellow);
+  --color-accent: var(--color-golden-yellow);
+
+  /* Backgrounds */
+  --color-bg-primary: var(--color-white);
+  --color-bg-secondary: var(--olive-green-50);
+  --color-bg-brand: var(--color-olive-green);
+
+  /* Text Colors */
+  --color-text-primary: var(--color-black);
+  --color-text-secondary: var(--color-dark-gray);
+  --color-text-on-brand: var(--color-white);
+  --color-text-on-accent: var(--color-black);
+}
+
+/* Dark Mode */
+[data-theme="dark"] {
+  --color-olive-green: #7A8F55;
+  --color-golden-yellow: #FFD54F;
+  --color-dark-gray: #1A1A1A;
+  
+  --color-bg-primary: #1A1A1A;
+  --color-bg-secondary: #2C2C2C;
+  --color-text-primary: #FFFFFF;
+  --color-text-secondary: #B0B0B0;
+}
+

@@ -1,0 +1,91 @@
+/**
+ * Tailwind CSS Configuration
+ * AYLF Community - Brand Colors Integration
+ * 
+ * Copy this file to tailwind.config.js in your web app directory
+ */
+
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  content: [
+    './app/**/*.{js,ts,jsx,tsx}',
+    './components/**/*.{js,ts,jsx,tsx}',
+    './packages/ui/**/*.{js,ts,jsx,tsx}',
+  ],
+  theme: {
+    extend: {
+      colors: {
+        // Brand Colors - Olive Green
+        'olive-green': {
+          50: '#F2F4EF',
+          100: '#E5E8DF',
+          200: '#CBD1BF',
+          300: '#B1BA9F',
+          400: '#97A37F',
+          500: '#6B7E47', // Primary brand color
+          600: '#566539',
+          700: '#404C2B',
+          800: '#2B331D',
+          900: '#151A0F',
+        },
+        // Brand Colors - Golden Yellow
+        'golden-yellow': {
+          50: '#FFFBF0',
+          100: '#FFF7E1',
+          200: '#FFEFC3',
+          300: '#FFE7A5',
+          400: '#FFDF87',
+          500: '#F4C430', // Primary accent color
+          600: '#C39D26',
+          700: '#92761C',
+          800: '#614F12',
+          900: '#302808',
+        },
+        // Neutral Colors
+        'dark-gray': '#2C2C2C',
+        // Semantic Colors
+        'success': '#10B981',
+        'error': '#EF4444',
+        'warning': '#F59E0B',
+        'info': '#3B82F6',
+        // Alias for convenience
+        'primary': {
+          DEFAULT: '#6B7E47',
+          light: '#7A8F55',
+          dark: '#404C2B',
+        },
+        'secondary': {
+          DEFAULT: '#F4C430',
+          light: '#FFD54F',
+          dark: '#92761C',
+        },
+      },
+      fontFamily: {
+        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+      },
+      fontSize: {
+        'heading-1': ['3rem', { lineHeight: '1.2', fontWeight: '700' }],
+        'heading-2': ['2.25rem', { lineHeight: '1.3', fontWeight: '700' }],
+        'heading-3': ['1.875rem', { lineHeight: '1.4', fontWeight: '600' }],
+        'heading-4': ['1.5rem', { lineHeight: '1.4', fontWeight: '600' }],
+        'heading-5': ['1.25rem', { lineHeight: '1.5', fontWeight: '600' }],
+        'heading-6': ['1.125rem', { lineHeight: '1.5', fontWeight: '600' }],
+      },
+      spacing: {
+        // Custom spacing based on 4px base unit
+        '18': '4.5rem',
+        '88': '22rem',
+      },
+      borderRadius: {
+        'xl': '0.75rem',
+        '2xl': '1rem',
+      },
+      boxShadow: {
+        'card': '0 1px 3px rgba(0, 0, 0, 0.1)',
+        'card-hover': '0 4px 6px rgba(0, 0, 0, 0.1)',
+      },
+    },
+  },
+  plugins: [],
+}
+

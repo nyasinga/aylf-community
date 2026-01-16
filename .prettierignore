@@ -1,0 +1,12 @@
+node_modules
+.next
+.expo
+dist
+build
+coverage
+*.min.js
+*.min.css
+.turbo
+.env*
+*.log
+
